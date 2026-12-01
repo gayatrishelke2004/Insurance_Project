@@ -1,0 +1,171 @@
+# Demo health insurance MVP — local orchestration.
+# Usage: cp .env.example .env && docker compose up --build
+name: insurance-demo
+
+x-service: &service
+  build:
+    context: .
+    dockerfile: services/Dockerfile
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-service-env: &service-env
+      IDENTITY_SERVICE_URL: http://identity:8000
+      CATALOG_SERVICE_URL: http://catalog:8000
+      QUOTE_SERVICE_URL: http://quote:8000
+      APPLICATION_SERVICE_URL: http://application:8000
+      UNDERWRITING_SERVICE_URL: http://underwriting:8000
+      PAYMENT_SERVICE_URL: http://payment:8000
+      POLICY_SERVICE_URL: http://policy:8000
+      CLAIMS_SERVICE_URL: http://claims:8000
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  identity:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: identity
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/identity_db
+    ports:
+      - "127.0.0.1:8001:8000"
+
+  catalog:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: catalog
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/catalog_db
+    ports:
+      - "127.0.0.1:8002:8000"
+
+  quote:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: quote
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/quote_db
+    ports:
+      - "127.0.0.1:8003:8000"
+
+  application:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: application
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/application_db
+    ports:
+      - "127.0.0.1:8004:8000"
+
+  underwriting:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: underwriting
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/underwriting_db
+    ports:
+      - "127.0.0.1:8005:8000"
+
+  payment:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: payment
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/payment_db
+    ports:
+      - "127.0.0.1:8006:8000"
+
+  policy:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: policy
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/policy_db
+    ports:
+      - "127.0.0.1:8007:8000"
+
+  claims:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: claims
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/claims_db
+    ports:
+      - "127.0.0.1:8008:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      identity:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      quote:
+        condition: service_healthy
+      application:
+        condition: service_healthy
+      underwriting:
+        condition: service_healthy
+      payment:
+        condition: service_healthy
+      policy:
+        condition: service_healthy
+      claims:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  pgdata:
