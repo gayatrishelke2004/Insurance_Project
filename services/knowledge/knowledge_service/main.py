@@ -386,7 +386,16 @@ def assistant_health():
 
 @router.post("/reindex", dependencies=[Depends(require_service_token)])
 def reindex(request: Request, db: Session = Depends(get_db)):
-    indexed = reindex_blob_documents(db)
+    try:
+        indexed = reindex_blob_documents(db)
+    except Exception as exc:
+        if exc.__class__.__name__ == "ResourceNotFoundError":
+            raise HTTPException(
+                422,
+                "The Azure Blob container configured in AZURE_STORAGE_CONTAINER does not exist. "
+                "Create the container or verify its exact lowercase name.",
+            )
+        raise HTTPException(502, "Could not connect to Azure Blob Storage") from exc
     return {"status": "ok", "blob_files_indexed": indexed}
 
 
