@@ -131,3 +131,42 @@ export interface Claim {
   history: HistoryEntry[];
   created_at: string;
 }
+
+export interface RatingFactor {
+  id: number;
+  category: "AGE_BAND" | "COVERAGE" | "REGION";
+  key: string;
+  label: string;
+  factor: string;
+  min_age: number | null;
+  max_age: number | null;
+  updated_by: string | null;
+  updated_at: string | null;
+}
+
+export interface PremiumPreview {
+  plan_id: number;
+  plan_name: string;
+  age: number;
+  coverage: string;
+  region: string;
+  monthly_premium: string;
+  annual_premium: string;
+  breakdown: Record<string, string>;
+  illustrative: boolean;
+  disclaimer: string;
+}
+
+export interface RagCitation {
+  source: string;
+  category: string;
+  text: string;
+  source_url?: string;
+}
+
+export interface RagResponse {
+  answer: string;
+  citations: RagCitation[];
+  mode: string;
+  disclaimer: string;
+}

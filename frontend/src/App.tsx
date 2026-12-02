@@ -13,11 +13,11 @@ import { RegisterPage } from "./pages/client/RegisterPage";
 import { StaffApplicationsPage } from "./pages/staff/StaffApplicationsPage";
 import { StaffClaimsPage } from "./pages/staff/StaffClaimsPage";
 import { StaffPlansPage } from "./pages/staff/StaffPlansPage";
+import { StaffPoliciesPage } from "./pages/staff/StaffPoliciesPage";
 import { StaffReviewPage } from "./pages/staff/StaffReviewPage";
 
 const client = (el: JSX.Element) => <RequireRole roles={["client"]} loginPath="/login">{el}</RequireRole>;
 const staff = (el: JSX.Element) => <RequireRole roles={["agent", "admin"]} loginPath="/staff/login">{el}</RequireRole>;
-const admin = (el: JSX.Element) => <RequireRole roles={["admin"]} loginPath="/staff/login">{el}</RequireRole>;
 
 export default function App() {
   return (
@@ -39,8 +39,9 @@ export default function App() {
         <Route path="login" element={<LoginPage mode="staff" />} />
         <Route index element={staff(<StaffApplicationsPage />)} />
         <Route path="applications/:id" element={staff(<StaffReviewPage />)} />
+        <Route path="policies" element={staff(<StaffPoliciesPage />)} />
         <Route path="claims" element={staff(<StaffClaimsPage />)} />
-        <Route path="plans" element={admin(<StaffPlansPage />)} />
+        <Route path="plans" element={staff(<StaffPlansPage />)} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

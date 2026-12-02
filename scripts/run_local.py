@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVICES = ["identity", "catalog", "quote", "application", "underwriting", "payment", "policy", "claims"]
+SERVICES = ["identity", "catalog", "quote", "application", "underwriting", "payment", "policy", "claims", "knowledge"]
 
 
 def load_dotenv(path: Path) -> dict[str, str]:

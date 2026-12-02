@@ -32,6 +32,7 @@ cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
 # and set ALLOW_INSECURE_DEMO_SECRETS=false.
 docker compose up --build -d
 docker compose ps             # wait until every service shows "healthy"
+# After pulling code changes, rebuild:  docker compose up --build -d
 ```
 
 Open **http://localhost:8080** (client app) and **http://localhost:8080/staff** (staff console).
@@ -88,14 +89,15 @@ The sign-in pages have one-click "use demo account" buttons. Clients can also se
 3. **Staff** (`/staff`): sign in as `agent.north@demo.test` → open the application → *Start review* → optionally *Request information* (client replies from their application page) → record a **demo decision** (requires ticking the test-decision acknowledgement).
 4. **Client**: application shows *Approved (demo decision)* → *Continue to sandbox payment*. The checkout is visibly marked **SANDBOX — no real charge** and has no card fields. Try *Simulate declined test payment* first, then *Simulate successful test payment*.
 5. A policy is issued only now → *My policies* → *Submit a claim* → track it under *My claims*; staff update claim status from *Staff → Claims*.
-6. **Admin** (`admin@demo.test`): *Plans* to add/edit/retire synthetic plans.
+6. **Staff → Policies**: every issued demo policy in your region (admins: all) with premium, coverage and period; search and filter by plan.
+7. **Staff → Plans & pricing**: plan details (base rate, deductible, out-of-pocket max, coinsurance, copay), the illustrative **rating factors** and a **premium calculator** that prices every active plan for an age/coverage/region. Agents see this read-only; **admins** (`admin@demo.test`) can add/edit/retire plans and change rating factors (new quotes only — existing quotes and policies keep their price).
 
 ## Tests and checks
 
 ```bash
 # Backend: cross-service suite (all 8 services in-process, SQLite)
 pip install -r requirements-dev.txt
-python -m pytest                     # 23 tests
+python -m pytest                     # 28 tests
 
 # Frontend
 cd frontend
@@ -105,15 +107,31 @@ npm test                             # vitest
 npm run build
 ```
 
-Backend tests cover: the full journey, health/readiness, authorization (unauthenticated, wrong role, other client's records, region scoping, internal endpoints, self-registration can't create staff), payment failure and retry, idempotency keys, duplicate and forged webhooks, repeated issuance, issuance refused without confirmed payment, and recovery when the Policy service is down during payment.
+Backend tests cover: the full journey, rating-factor permissions/validation and the premium calculator, health/readiness, authorization (unauthenticated, wrong role, other client's records, region scoping, internal endpoints, self-registration can't create staff), payment failure and retry, idempotency keys, duplicate and forged webhooks, repeated issuance, issuance refused without confirmed payment, and recovery when the Policy service is down during payment.
 
 ## Configuration
 
 All configuration is via environment variables (see `.env.example`). Secrets: `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN`, `SANDBOX_WEBHOOK_SECRET`, `POSTGRES_PASSWORD`. Services refuse to start with placeholder/weak secrets unless `ALLOW_INSECURE_DEMO_SECRETS=true`. `.env` is git-ignored — never commit it.
 
+## RAG assistant
+
+The Knowledge service runs on port `8009` and provides `POST /api/v1/assistant/chat`.
+The floating Harbor Assistant in the React app sends questions to this endpoint.
+
+For Microsoft Foundry, set `FOUNDRY_ENDPOINT`, `FOUNDRY_DEPLOYMENT`, `FOUNDRY_MODEL`,
+`FOUNDRY_API_VERSION`, and `FOUNDRY_API_KEY` in `.env`. The supplied project endpoint
+uses `gpt-4.1-nano` as the deployment and model name.
+
+The implementation has two modes:
+
+- **Retrieval-only mode:** works without an API key. It retrieves public and authorized demo records using lexical similarity and returns evidence excerpts.
+- **LLM mode:** set `OPENAI_API_KEY`, `OPENAI_API_BASE`, and `RAG_MODEL` in `.env` to generate a contextual answer from the retrieved excerpts.
+
+The Knowledge service retrieves public plans directly and retrieves applications, policies, and claims using the signed-in user's bearer token. Existing service authorization remains responsible for record visibility. RAG responses include source citations and never update premiums, applications, policies, payments, or claims.
+
 ## Known limitations
 
-- Demo only: no real underwriting, rating, adjudication or payments; prices are invented test factors (`services/quote/quote_service/rating.py`).
+- Demo only: no real underwriting, rating, adjudication or payments; prices are invented test factors (defaults in `services/quote/quote_service/rating.py`, editable by admins in the staff console).
 - RabbitMQ is **deferred**: cross-service events are synchronous, idempotent HTTP calls (SDD §4.1). No outbox — if the Policy service is down when a payment succeeds, the payment stays `SUCCEEDED` and issuance is retried via *Retry policy issuance* or a repeated webhook.
 - One PostgreSQL server with a database per service, shared DB user; tables created at start-up (no migrations).
 - Shared HS256 JWT secret; tokens kept in `sessionStorage`; no refresh tokens, rate limiting, MFA or audit log service.

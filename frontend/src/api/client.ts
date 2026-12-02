@@ -1,8 +1,8 @@
 import type {
-  Application, Claim, Payment, Plan, PlanInput, Policy, Quote, Review, SimulateResult, User,
+  Application, Claim, Payment, Plan, PlanInput, Policy, PremiumPreview, Quote, RagResponse, RatingFactor, Review, SimulateResult, User,
 } from "./types";
 
-type Service = "identity" | "catalog" | "quote" | "application" | "underwriting" | "payment" | "policy" | "claims";
+type Service = "identity" | "catalog" | "quote" | "application" | "underwriting" | "payment" | "policy" | "claims" | "knowledge";
 
 const TOKEN_KEY = "demo-insurance-token";
 
@@ -87,6 +87,10 @@ export const api = {
 
   createQuote: (b: { plan_id: number; age: number; coverage: string; region: string }) => request<Quote>("quote", "/quotes", post(b)),
   getQuote: (id: string) => request<Quote>("quote", `/quotes/${id}`),
+  ratingFactors: () => request<RatingFactor[]>("quote", "/rating-factors"),
+  updateRatingFactors: (factors: { id: number; factor: string }[]) =>
+    request<RatingFactor[]>("quote", "/rating-factors", { ...post({ factors, demo_acknowledged: true }), method: "PUT" }),
+  premiumPreview: (b: { age: number; coverage: string; region: string }) => request<PremiumPreview[]>("quote", "/quotes/preview", post(b)),
 
   applications: () => request<Application[]>("application", "/applications"),
   application: (id: number) => request<Application>("application", `/applications/${id}`),
@@ -117,6 +121,9 @@ export const api = {
     policy_id: number; service_date: string; provider_name: string; description: string; amount_claimed: string; synthetic_data_confirmed: boolean;
   }) => request<Claim>("claims", "/claims", post(b)),
   updateClaimStatus: (id: number, status: string, note: string) => request<Claim>("claims", `/claims/${id}/status`, post({ status, note })),
+
+  askAssistant: (message: string, conversationId?: string) =>
+    request<RagResponse>("knowledge", "/assistant/chat", post({ message, conversation_id: conversationId })),
 };
 
 export function newIdempotencyKey(): string {

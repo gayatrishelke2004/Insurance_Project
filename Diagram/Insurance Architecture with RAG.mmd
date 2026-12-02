@@ -1,0 +1,79 @@
+flowchart LR
+  Browser["Browser\nReact 18 + TypeScript"]
+  Client["Client UI\nPlans • Compare • Quote • Apply\nPolicies • Claims"]
+  Staff["Staff UI\nApplications • Review • Policies\nClaims • Plans / Pricing"]
+  Proxy["Nginx / Vite\n/api/v1/* reverse proxy"]
+  Identity["Identity :8001\nUsers • JWT • Role • Region"]
+
+  Catalog["Catalog :8002\nPlans • Benefits"]
+  Quote["Quote :8003\nQuotes • Rating Factors"]
+  Application["Application :8004\nApplications • Status • Messages"]
+  Underwriting["Underwriting :8005\nReviews • Human Demo Decisions"]
+  Payment["Payment :8006\nSandbox • Idempotency • Webhooks"]
+  Policy["Policy :8007\nPolicy Issuance • Verification"]
+  Claims["Claims :8008\nClaims • Status History"]
+
+  Browser --> Client
+  Browser --> Staff
+  Client --> Proxy
+  Staff --> Proxy
+  Proxy --> Identity
+  Proxy --> Catalog
+  Proxy --> Quote
+  Proxy --> Application
+  Proxy --> Underwriting
+  Proxy --> Payment
+  Proxy --> Policy
+  Proxy --> Claims
+
+  subgraph Existing["FastAPI Microservices"]
+    direction TB
+    Catalog --> CatalogDB[(catalog_db)]
+    Quote --> QuoteDB[(quote_db)]
+    Application --> ApplicationDB[(application_db)]
+    Underwriting --> UnderwritingDB[(underwriting_db)]
+    Payment --> PaymentDB[(payment_db)]
+    Policy --> PolicyDB[(policy_db)]
+    Claims --> ClaimsDB[(claims_db)]
+  end
+
+  Underwriting -->|"Status: APPROVED / DECLINED"| Application
+  Payment -->|"Signed success webhook"| Policy
+  Policy -->|"ISSUED status"| Application
+
+  subgraph Rag["RAG Lane"]
+    direction LR
+    Chat["RAG Chat Components\nPlan guidance • Application summary\nClaims guidance • Citations"]
+    Ingest["Knowledge Ingestion\nChunk • Clean • Embed • Tag"]
+    Knowledge["Knowledge Service :8009\nRetrieval • Re-ranking • Prompting"]
+    Vector[(Vector Store\nPostgreSQL pgvector or separate DB)]
+    Retrieve["Authorization-Aware Retriever\nOwner • Region • Status • Version"]
+    LLM["LLM Provider\nGrounded answer synthesis"]
+    Guard["Guardrails\nAdvisory only • Citations • Refusals"]
+
+    Chat --> Knowledge
+    Knowledge --> Retrieve
+    Retrieve --> Vector
+    Vector --> Knowledge
+    Knowledge --> LLM
+    LLM --> Guard
+    Guard --> Chat
+  end
+
+  Catalog -. "Index plan / benefit data" .-> Ingest
+  Quote -. "Index quote / rating snapshots" .-> Ingest
+  Application -. "Index application / messages" .-> Ingest
+  Underwriting -. "Index review summaries" .-> Ingest
+  Policy -. "Index policy summaries" .-> Ingest
+  Claims -. "Index claim summaries" .-> Ingest
+  Ingest --> Vector
+  Proxy --> Knowledge
+
+  subgraph Rules["Mandatory RAG Boundaries"]
+    direction TB
+    ACL["Client: own records\nAgent: assigned region\nAdmin: all regions"]
+    NoDecision["No premium calculation\nNo underwriting decision\nNo payment decision\nNo claim adjudication"]
+  end
+
+  Identity -. "JWT role and region" .-> Knowledge
+  Knowledge -. "Retrieved ACL context" .-> ACL

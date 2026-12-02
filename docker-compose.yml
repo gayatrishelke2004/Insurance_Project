@@ -144,10 +144,37 @@ services:
     ports:
       - "127.0.0.1:8008:8000"
 
+  knowledge:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: knowledge
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/knowledge_db
+      FOUNDRY_ENDPOINT: ${FOUNDRY_ENDPOINT:-}
+      FOUNDRY_DEPLOYMENT: ${FOUNDRY_DEPLOYMENT:-gpt-4.1-nano}
+      FOUNDRY_MODEL: ${FOUNDRY_MODEL:-gpt-4.1-nano}
+      FOUNDRY_API_VERSION: ${FOUNDRY_API_VERSION:-2024-10-21}
+      FOUNDRY_API_KEY: ${FOUNDRY_API_KEY:-}
+      FOUNDRY_PROTOCOL: ${FOUNDRY_PROTOCOL:-openai-compatible}
+      AZURE_STORAGE_ACCOUNT_URL: ${AZURE_STORAGE_ACCOUNT_URL:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_ACCOUNT_KEY: ${AZURE_STORAGE_ACCOUNT_KEY:-}
+      AZURE_STORAGE_SAS_URL: ${AZURE_STORAGE_SAS_URL:-}
+      AZURE_STORAGE_AUTH: ${AZURE_STORAGE_AUTH:-managed_identity}
+    ports:
+      - "127.0.0.1:8009:8000"
+
   frontend:
     build:
       context: ./frontend
     depends_on:
+      knowledge:
+        condition: service_healthy
       identity:
         condition: service_healthy
       catalog:

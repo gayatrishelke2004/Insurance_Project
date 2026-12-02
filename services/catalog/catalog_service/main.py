@@ -147,6 +147,11 @@ def retire_plan(plan_id: int, db: Session = Depends(get_db)):
 internal = APIRouter(prefix="/internal/plans", tags=["internal"], dependencies=[Depends(require_service_token)])
 
 
+@internal.get("", response_model=list[PlanOut])
+def internal_list_plans(db: Session = Depends(get_db)):
+    return [_out(p) for p in db.scalars(select(Plan).order_by(Plan.base_monthly_rate))]
+
+
 @internal.get("/{plan_id}", response_model=PlanOut)
 def internal_get_plan(plan_id: int, db: Session = Depends(get_db)):
     return get_plan(plan_id, db)

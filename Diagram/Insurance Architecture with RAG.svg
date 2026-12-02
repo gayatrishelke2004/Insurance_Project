@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1280" viewBox="0 0 1920 1280">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="ragArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    </marker>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 17px Arial, sans-serif; fill: #475569; }
+      .section { font: 700 20px Arial, sans-serif; fill: #0f172a; }
+      .box-title { font: 700 17px Arial, sans-serif; fill: #0f172a; }
+      .box-text { font: 400 14px Arial, sans-serif; fill: #334155; }
+      .small { font: 400 12px Arial, sans-serif; fill: #475569; }
+      .tiny { font: 400 11px Arial, sans-serif; fill: #64748b; }
+      .service { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; rx: 14; }
+      .rag { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 2.5; rx: 14; }
+      .db { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; rx: 14; }
+      .lane { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; rx: 18; }
+      .arrow { fill: none; stroke: #64748b; stroke-width: 2.2; marker-end: url(#arrow); }
+      .rag-line { fill: none; stroke: #7c3aed; stroke-width: 2.4; marker-end: url(#ragArrow); }
+      .dash { stroke-dasharray: 8 7; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1280" fill="#ffffff"/>
+  <text x="70" y="58" class="title">Demo Health Insurance MVP - Complete Architecture with RAG</text>
+  <text x="70" y="87" class="subtitle">Synthetic demo only | Browser-facing APIs via reverse proxy | Service-owned PostgreSQL databases | RAG is advisory and retrieval-scoped</text>
+
+  <!-- Browser / frontend -->
+  <rect x="70" y="120" width="1780" height="150" class="lane"/>
+  <text x="95" y="150" class="section">Browser and Frontend</text>
+
+  <rect x="110" y="175" width="220" height="72" class="service"/>
+  <text x="220" y="202" text-anchor="middle" class="box-title">React 18 + TypeScript</text>
+  <text x="220" y="225" text-anchor="middle" class="box-text">Vite | React Router</text>
+
+  <rect x="380" y="175" width="220" height="72" class="service"/>
+  <text x="490" y="202" text-anchor="middle" class="box-title">Client Module</text>
+  <text x="490" y="225" text-anchor="middle" class="box-text">Plans | Quote | Apply | Claims</text>
+
+  <rect x="650" y="175" width="220" height="72" class="service"/>
+  <text x="760" y="202" text-anchor="middle" class="box-title">Staff Module</text>
+  <text x="760" y="225" text-anchor="middle" class="box-text">Review | Policies | Plans</text>
+
+  <rect x="920" y="165" width="270" height="92" class="rag"/>
+  <text x="1055" y="192" text-anchor="middle" class="box-title">RAG Chat Components</text>
+  <text x="1055" y="215" text-anchor="middle" class="box-text">Plan guidance | Application summary</text>
+  <text x="1055" y="237" text-anchor="middle" class="box-text">Claims guidance | Citation display</text>
+
+  <rect x="1240" y="175" width="260" height="72" class="service"/>
+  <text x="1370" y="202" text-anchor="middle" class="box-title">Nginx / Vite Reverse Proxy</text>
+  <text x="1370" y="225" text-anchor="middle" class="box-text">Public /api/v1/* only</text>
+
+  <rect x="1550" y="175" width="250" height="72" class="service"/>
+  <text x="1675" y="202" text-anchor="middle" class="box-title">Identity / JWT</text>
+  <text x="1675" y="225" text-anchor="middle" class="box-text">client | agent | admin</text>
+
+  <path d="M330 211 L380 211" class="arrow"/>
+  <path d="M600 211 L650 211" class="arrow"/>
+  <path d="M870 211 L920 211" class="rag-line"/>
+  <path d="M1190 211 L1240 211" class="rag-line"/>
+  <path d="M1500 211 L1550 211" class="arrow"/>
+
+  <!-- Main services -->
+  <rect x="70" y="310" width="1780" height="430" class="lane"/>
+  <text x="95" y="340" class="section">FastAPI Microservices and Domain Data</text>
+
+  <g>
+    <rect x="110" y="370" width="190" height="130" class="service"/>
+    <text x="205" y="398" text-anchor="middle" class="box-title">Identity :8001</text>
+    <text x="205" y="423" text-anchor="middle" class="box-text">Users and JWT claims</text>
+    <text x="205" y="446" text-anchor="middle" class="small">Role | Region | Identity</text>
+    <text x="205" y="478" text-anchor="middle" class="tiny">identity_db</text>
+  </g>
+  <g>
+    <rect x="330" y="370" width="190" height="130" class="service"/>
+    <text x="425" y="398" text-anchor="middle" class="box-title">Catalog :8002</text>
+    <text x="425" y="423" text-anchor="middle" class="box-text">Plans and benefits</text>
+    <text x="425" y="446" text-anchor="middle" class="small">Tier | Deductible | Copay</text>
+    <text x="425" y="478" text-anchor="middle" class="tiny">catalog_db</text>
+  </g>
+  <g>
+    <rect x="550" y="370" width="190" height="130" class="service"/>
+    <text x="645" y="398" text-anchor="middle" class="box-title">Quote :8003</text>
+    <text x="645" y="423" text-anchor="middle" class="box-text">Illustrative quotes</text>
+    <text x="645" y="446" text-anchor="middle" class="small">Rating factors | Breakdown</text>
+    <text x="645" y="478" text-anchor="middle" class="tiny">quote_db</text>
+  </g>
+  <g>
+    <rect x="770" y="370" width="190" height="130" class="service"/>
+    <text x="865" y="398" text-anchor="middle" class="box-title">Application :8004</text>
+    <text x="865" y="423" text-anchor="middle" class="box-text">Applications</text>
+    <text x="865" y="446" text-anchor="middle" class="small">Status | History | Messages</text>
+    <text x="865" y="478" text-anchor="middle" class="tiny">application_db</text>
+  </g>
+  <g>
+    <rect x="990" y="370" width="190" height="130" class="service"/>
+    <text x="1085" y="398" text-anchor="middle" class="box-title">Underwriting :8005</text>
+    <text x="1085" y="423" text-anchor="middle" class="box-text">Staff review log</text>
+    <text x="1085" y="446" text-anchor="middle" class="small">Human demo decisions only</text>
+    <text x="1085" y="478" text-anchor="middle" class="tiny">underwriting_db</text>
+  </g>
+  <g>
+    <rect x="1210" y="370" width="190" height="130" class="service"/>
+    <text x="1305" y="398" text-anchor="middle" class="box-title">Payment :8006</text>
+    <text x="1305" y="423" text-anchor="middle" class="box-text">Sandbox payments</text>
+    <text x="1305" y="446" text-anchor="middle" class="small">Idempotency | Webhooks</text>
+    <text x="1305" y="478" text-anchor="middle" class="tiny">payment_db</text>
+  </g>
+  <g>
+    <rect x="1430" y="370" width="190" height="130" class="service"/>
+    <text x="1525" y="398" text-anchor="middle" class="box-title">Policy :8007</text>
+    <text x="1525" y="423" text-anchor="middle" class="box-text">Demo policies</text>
+    <text x="1525" y="446" text-anchor="middle" class="small">Coverage | Effective period</text>
+    <text x="1525" y="478" text-anchor="middle" class="tiny">policy_db</text>
+  </g>
+  <g>
+    <rect x="1630" y="370" width="190" height="130" class="service"/>
+    <text x="1725" y="398" text-anchor="middle" class="box-title">Claims :8008</text>
+    <text x="1725" y="423" text-anchor="middle" class="box-text">Synthetic claims</text>
+    <text x="1725" y="446" text-anchor="middle" class="small">Status | History | Notes</text>
+    <text x="1725" y="478" text-anchor="middle" class="tiny">claims_db</text>
+  </g>
+
+  <!-- Journey -->
+  <rect x="110" y="535" width="1710" height="165" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" rx="14"/>
+  <text x="130" y="565" class="section">End-to-End Journey</text>
+  <text x="150" y="610" text-anchor="middle" class="box-text">Browse plans</text>
+  <text x="150" y="635" text-anchor="middle" class="tiny">Catalog</text>
+  <text x="325" y="610" text-anchor="middle" class="box-text">Get quote</text>
+  <text x="325" y="635" text-anchor="middle" class="tiny">Quote</text>
+  <text x="500" y="610" text-anchor="middle" class="box-text">Submit application</text>
+  <text x="500" y="635" text-anchor="middle" class="tiny">Application</text>
+  <text x="700" y="610" text-anchor="middle" class="box-text">Staff information / decision</text>
+  <text x="700" y="635" text-anchor="middle" class="tiny">Underwriting</text>
+  <text x="930" y="610" text-anchor="middle" class="box-text">Sandbox payment</text>
+  <text x="930" y="635" text-anchor="middle" class="tiny">Payment</text>
+  <text x="1120" y="610" text-anchor="middle" class="box-text">Issue demo policy</text>
+  <text x="1120" y="635" text-anchor="middle" class="tiny">Policy + verification</text>
+  <text x="1320" y="610" text-anchor="middle" class="box-text">Submit claim</text>
+  <text x="1320" y="635" text-anchor="middle" class="tiny">Claims</text>
+  <text x="1510" y="610" text-anchor="middle" class="box-text">Track / update status</text>
+  <text x="1510" y="635" text-anchor="middle" class="tiny">Staff or client</text>
+  <path d="M220 610 L275 610" class="arrow"/>
+  <path d="M375 610 L430 610" class="arrow"/>
+  <path d="M570 610 L610 610" class="arrow"/>
+  <path d="M790 610 L850 610" class="arrow"/>
+  <path d="M1010 610 L1040 610" class="arrow"/>
+  <path d="M1200 610 L1245 610" class="arrow"/>
+  <path d="M1395 610 L1435 610" class="arrow"/>
+
+  <!-- RAG lane -->
+  <rect x="70" y="780" width="1780" height="320" class="lane"/>
+  <text x="95" y="810" class="section">Retrieval-Augmented Generation (RAG) Lane</text>
+
+  <rect x="110" y="845" width="250" height="210" class="rag"/>
+  <text x="235" y="875" text-anchor="middle" class="box-title">Knowledge Ingestion</text>
+  <text x="235" y="905" text-anchor="middle" class="box-text">Catalog APIs / internal events</text>
+  <text x="235" y="929" text-anchor="middle" class="box-text">Plan docs and benefits</text>
+  <text x="235" y="953" text-anchor="middle" class="box-text">Quotes and rating factors</text>
+  <text x="235" y="977" text-anchor="middle" class="box-text">Applications / claims / policies</text>
+  <text x="235" y="1010" text-anchor="middle" class="tiny">Chunk | Clean | Embed | Tag owner, region, status</text>
+
+  <rect x="410" y="845" width="230" height="210" class="rag"/>
+  <text x="525" y="875" text-anchor="middle" class="box-title">Knowledge Service :8009</text>
+  <text x="525" y="905" text-anchor="middle" class="box-text">FastAPI assistant API</text>
+  <text x="525" y="929" text-anchor="middle" class="box-text">Authorization-aware retrieval</text>
+  <text x="525" y="953" text-anchor="middle" class="box-text">Metadata filtering</text>
+  <text x="525" y="977" text-anchor="middle" class="box-text">Re-ranking and citations</text>
+  <text x="525" y="1010" text-anchor="middle" class="tiny">/api/v1/assistant/chat</text>
+
+  <rect x="690" y="845" width="220" height="210" class="db"/>
+  <text x="800" y="875" text-anchor="middle" class="box-title">Vector Store</text>
+  <text x="800" y="905" text-anchor="middle" class="box-text">PostgreSQL + pgvector</text>
+  <text x="800" y="929" text-anchor="middle" class="box-text">or separate vector DB</text>
+  <text x="800" y="953" text-anchor="middle" class="box-text">Embeddings and chunks</text>
+  <text x="800" y="977" text-anchor="middle" class="box-text">Document version metadata</text>
+  <text x="800" y="1010" text-anchor="middle" class="tiny">knowledge_db / isolated store</text>
+
+  <rect x="960" y="845" width="220" height="210" class="rag"/>
+  <text x="1070" y="875" text-anchor="middle" class="box-title">Retriever</text>
+  <text x="1070" y="905" text-anchor="middle" class="box-text">Role filter</text>
+  <text x="1070" y="929" text-anchor="middle" class="box-text">Owner / region filter</text>
+  <text x="1070" y="953" text-anchor="middle" class="box-text">Status / version filter</text>
+  <text x="1070" y="977" text-anchor="middle" class="box-text">Top-k relevant chunks</text>
+  <text x="1070" y="1010" text-anchor="middle" class="tiny">Retrieval must enforce ACL</text>
+
+  <rect x="1230" y="845" width="220" height="210" class="rag"/>
+  <text x="1340" y="875" text-anchor="middle" class="box-title">LLM Service</text>
+  <text x="1340" y="905" text-anchor="middle" class="box-text">Grounded answer synthesis</text>
+  <text x="1340" y="929" text-anchor="middle" class="box-text">Configurable provider / model</text>
+  <text x="1340" y="953" text-anchor="middle" class="box-text">System safety instructions</text>
+  <text x="1340" y="977" text-anchor="middle" class="box-text">Citation and refusal output</text>
+  <text x="1340" y="1010" text-anchor="middle" class="tiny">Secrets outside source control</text>
+
+  <rect x="1500" y="845" width="250" height="210" class="rag"/>
+  <text x="1625" y="875" text-anchor="middle" class="box-title">Guardrails and Outputs</text>
+  <text x="1625" y="905" text-anchor="middle" class="box-text">No real insurance advice</text>
+  <text x="1625" y="929" text-anchor="middle" class="box-text">No automated decisions</text>
+  <text x="1625" y="953" text-anchor="middle" class="box-text">No PII / PHI retention</text>
+  <text x="1625" y="977" text-anchor="middle" class="box-text">Source citations</text>
+  <text x="1625" y="1010" text-anchor="middle" class="tiny">Answer only from authorized context</text>
+
+  <path d="M360 950 L410 950" class="rag-line"/>
+  <path d="M640 950 L690 950" class="rag-line"/>
+  <path d="M910 950 L960 950" class="rag-line"/>
+  <path d="M1180 950 L1230 950" class="rag-line"/>
+  <path d="M1450 950 L1500 950" class="rag-line"/>
+
+  <!-- RAG sources/actors -->
+  <path d="M425 500 L235 845" class="rag-line dash"/>
+  <path d="M645 500 L235 845" class="rag-line dash"/>
+  <path d="M865 500 L235 845" class="rag-line dash"/>
+  <path d="M1085 500 L235 845" class="rag-line dash"/>
+  <path d="M1525 500 L235 845" class="rag-line dash"/>
+  <path d="M1725 500 L235 845" class="rag-line dash"/>
+  <path d="M1055 257 L525 845" class="rag-line"/>
+
+  <!-- Infrastructure / security -->
+  <rect x="70" y="1140" width="1780" height="100" class="lane"/>
+  <text x="95" y="1170" class="section">Cross-Cutting Infrastructure and Security</text>
+  <text x="180" y="1202" text-anchor="middle" class="box-text">Docker Compose</text>
+  <text x="390" y="1202" text-anchor="middle" class="box-text">PostgreSQL 16 - one database per service</text>
+  <text x="660" y="1202" text-anchor="middle" class="box-text">HS256 JWT + shared demo secret</text>
+  <text x="890" y="1202" text-anchor="middle" class="box-text">X-Service-Token internal calls</text>
+  <text x="1120" y="1202" text-anchor="middle" class="box-text">Owner and region authorization</text>
+  <text x="1380" y="1202" text-anchor="middle" class="box-text">Idempotent HTTP workflows</text>
+  <text x="1630" y="1202" text-anchor="middle" class="box-text">Future event bus: RabbitMQ</text>
+
+  <text x="1850" y="1260" text-anchor="end" class="tiny">Architecture generated 2026-12-02 | MVP / no real insurance, payment, underwriting or adjudication</text>
+</svg>

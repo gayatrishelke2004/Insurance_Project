@@ -2,6 +2,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import type { Role } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Alert, DemoBanner, Loading } from "./ui";
+import { AssistantChat } from "./AssistantChat";
 
 function SkipLink() {
   return (
@@ -16,34 +17,45 @@ export function ClientLayout() {
   return (
     <>
       <SkipLink />
-      <DemoBanner />
       <header className="site-header">
-        <Link to="/" className="brand">Demo Health Cover</Link>
-        <nav aria-label="Main">
-          <NavLink to="/" end>Plans</NavLink>
-          {user?.role === "client" && (
-            <>
-              <NavLink to="/applications">My applications</NavLink>
-              <NavLink to="/policies">My policies</NavLink>
-              <NavLink to="/claims">My claims</NavLink>
-            </>
-          )}
-          <NavLink to="/staff">Staff</NavLink>
-        </nav>
-        <div className="session">
-          {user ? (
-            <>
-              <span className="muted">Signed in as {user.display_name}</span>
-              <button className="btn btn-link" onClick={logout}>Sign out</button>
-            </>
-          ) : (
-            <Link className="btn btn-secondary" to="/login">Sign in</Link>
-          )}
+        <div className="header-inner">
+          <Link to="/" className="brand" aria-label="Harbor Health home">
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.8-2.9 8.2-7 10-4.1-1.8-7-5.2-7-10V6l7-3Zm0 4v10m-4-6h8"/></svg>
+            </span>
+            <span>Harbor<span className="brand-accent">Health</span></span>
+          </Link>
+          <nav aria-label="Main">
+            <NavLink to="/" end>Coverage</NavLink>
+            {user?.role === "client" && (
+              <>
+                <NavLink to="/applications">Applications</NavLink>
+                <NavLink to="/policies">My plan</NavLink>
+                <NavLink to="/claims">Claims</NavLink>
+              </>
+            )}
+            <NavLink to="/staff">For providers</NavLink>
+          </nav>
+          <div className="session">
+            {user ? (
+              <>
+                <span className="user-chip"><span className="avatar">{user.display_name.slice(0, 1).toUpperCase()}</span>{user.display_name}</span>
+                <button className="btn btn-quiet" onClick={logout}>Sign out</button>
+              </>
+            ) : (
+              <>
+                <Link className="btn btn-quiet" to="/login">Sign in</Link>
+                <Link className="btn btn-primary btn-header" to="/register">Create account</Link>
+              </>
+            )}
+          </div>
         </div>
       </header>
-      <main id="main" className="container">
+      <DemoBanner />
+      <main id="main" className="container client-container">
         <Outlet />
       </main>
+      <AssistantChat />
     </>
   );
 }
@@ -60,8 +72,9 @@ export function StaffLayout() {
         {isStaff && (
           <nav aria-label="Staff">
             <NavLink to="/staff" end>Applications</NavLink>
+            <NavLink to="/staff/policies">Policies</NavLink>
             <NavLink to="/staff/claims">Claims</NavLink>
-            {user.role === "admin" && <NavLink to="/staff/plans">Plans</NavLink>}
+            <NavLink to="/staff/plans">Plans &amp; pricing</NavLink>
           </nav>
         )}
         <div className="session">
@@ -81,6 +94,7 @@ export function StaffLayout() {
       <main id="main" className="container">
         <Outlet />
       </main>
+      <AssistantChat />
     </>
   );
 }

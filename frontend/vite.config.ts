@@ -13,9 +13,10 @@ const services: Record<string, number> = {
   payment: 8006,
   policy: 8007,
   claims: 8008,
+  knowledge: 8009,
 };
 
-const host = process.env.SERVICES_HOST ?? "localhost";
+const host = process.env.SERVICES_HOST ?? "127.0.0.1";
 
 const proxy = Object.fromEntries(
   Object.entries(services).map(([name, port]) => [

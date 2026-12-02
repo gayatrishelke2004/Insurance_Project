@@ -27,8 +27,8 @@ This document is kept in step with the implementation. Section 11 lists where th
 | Role | Module | Can do |
 |---|---|---|
 | `client` | Client app | Browse/compare plans, request quotes, apply, view own applications, pay (mock), view own policies, submit/track own claims |
-| `agent` | Staff app | View applications **in their assigned region**, request information, record demo review decisions, view/update claim status for their region |
-| `admin` | Staff app | Everything an agent can do for **all regions**, plus create/update/retire synthetic plans |
+| `agent` | Staff app | View applications and policies **in their assigned region**, request information, record demo review decisions, view/update claim status for their region, view plans, rating factors and the premium calculator (read-only) |
+| `admin` | Staff app | Everything an agent can do for **all regions**, plus create/update/retire synthetic plans and edit illustrative rating factors |
 
 Clients self-register (synthetic data only) or use seeded demo accounts. Staff accounts are seeded only.
 
@@ -129,7 +129,12 @@ Owns: `quotes` (plan snapshot, inputs, illustrative monthly premium, breakdown, 
 - `GET /api/v1/quotes/{id}`.
 - `GET /internal/quotes/{id}` — for Application.
 
-Illustrative rating rule (test values only): `premium = base_rate × age_factor × tier_factor × region_factor`, with fixed lookup tables in `quote_service/rating.py`. No health inputs.
+Also owns `rating_factors` (age-band, coverage and region factors; illustrative test values seeded from `quote_service/rating.py`).
+- `GET /api/v1/rating-factors` — public, for transparency.
+- `PUT /api/v1/rating-factors` — admin only; values 0.10–5.00, `demo_acknowledged: true` required; records who changed what. Band boundaries, coverage types and regions are fixed.
+- `POST /api/v1/quotes/preview` — staff pricing calculator: illustrative monthly/annual premium for every active plan for one profile. Nothing is stored. (Reads plans via Catalog `GET /internal/plans`.)
+
+Illustrative rating rule (test values only): `premium = base_rate × age_factor × coverage_factor × region_factor`. No health inputs. Changing factors affects new quotes only; existing quotes, applications and policies keep the premium they were created with.
 
 ### Application (`application`)
 Owns: `applications` (owner, quote snapshot, synthetic applicant details, region, status, status history), `info_requests` messages.
@@ -188,7 +193,7 @@ Owns: `claims` (policy id, owner, region, service date, synthetic description, c
 
 React 18 + TypeScript + Vite + React Router. One app, two modules:
 - `/` client module — Plans, Compare, Quote, Apply, My applications, Pay (sandbox), Policies, Claims.
-- `/staff` staff module — Sign in, Applications queue, Application review, Claims queue, Plans (admin).
+- `/staff` staff module — Sign in, Applications queue (with coverage and premium), Application review, Policies (search, plan filter, premium totals), Claims queue, Plans & pricing (plan table, rating factors — editable by admins — and premium calculator).
 Conventions, accessibility and UX rules are in `.claude/frontend/skill.md`.
 
 ## 9. Repository layout
@@ -210,7 +215,7 @@ infra/postgres/init.sql       creates one database per service
 
 1. Shared library: settings, JWT, DB helper, health router, service client. ✅
 2. Identity + Catalog with seed data. ✅
-3. Quote with illustrative rating. ✅
+3. Quote with illustrative rating; admin-editable rating factors and staff premium calculator. ✅
 4. Application with state machine and scoping. ✅
 5. Underwriting staff actions. ✅
 6. Payment sandbox with idempotency and signed webhook. ✅

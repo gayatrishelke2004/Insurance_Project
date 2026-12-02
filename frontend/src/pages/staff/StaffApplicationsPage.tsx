@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { ErrorAlert, Loading, PageTitle, StatusBadge, useAsync } from "../../components/ui";
-import { formatDate, statusLabel } from "../../lib/format";
+import { COVERAGE_LABELS, formatDate, illustrativeMoney, statusLabel } from "../../lib/format";
 
 const FILTERS = ["", "SUBMITTED", "UNDER_REVIEW", "INFO_REQUESTED", "APPROVED", "DECLINED", "ISSUED"];
 
@@ -26,7 +26,7 @@ export function StaffApplicationsPage() {
           <table>
             <caption className="sr-only">Applications you are permitted to see</caption>
             <thead>
-              <tr><th scope="col">#</th><th scope="col">Applicant (synthetic)</th><th scope="col">Plan</th><th scope="col">Region</th><th scope="col">Submitted</th><th scope="col">Status</th></tr>
+              <tr><th scope="col">#</th><th scope="col">Applicant (synthetic)</th><th scope="col">Plan</th><th scope="col">Coverage</th><th scope="col">Monthly premium</th><th scope="col">Region</th><th scope="col">Submitted</th><th scope="col">Status</th></tr>
             </thead>
             <tbody>
               {rows.map((a) => (
@@ -34,12 +34,14 @@ export function StaffApplicationsPage() {
                   <td><Link to={`/staff/applications/${a.id}`}>#{a.id}</Link></td>
                   <td>{a.applicant_full_name}</td>
                   <td>{a.plan_name}</td>
+                  <td>{COVERAGE_LABELS[a.coverage] ?? a.coverage}</td>
+                  <td>{illustrativeMoney(a.monthly_premium)}</td>
                   <td>{a.region}</td>
                   <td>{formatDate(a.created_at)}</td>
                   <td><StatusBadge status={a.status} /></td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={6} className="muted">No applications.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={8} className="muted">No applications.</td></tr>}
             </tbody>
           </table>
         </div>

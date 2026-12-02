@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../../api/client";
 import type { Plan, PlanInput } from "../../api/types";
+import { useAuth } from "../../auth/AuthContext";
 import { Alert, ErrorAlert, Field, Loading, PageTitle, useAsync } from "../../components/ui";
-import { illustrativeMoney } from "../../lib/format";
+import { illustrativeMoney, plainMoney } from "../../lib/format";
+import { PremiumCalculator, RatingFactorsPanel } from "./PricingPanels";
 
 const EMPTY: PlanInput = {
   code: "", name: "", tier: "SILVER", summary: "", deductible: 2000, out_of_pocket_max: 6000,
@@ -59,9 +61,12 @@ function PlanForm({ initial, onSave, onCancel }: { initial: PlanInput; onSave: (
 }
 
 export function StaffPlansPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const { data, error, loading, reload } = useAsync(() => api.plans(true), []);
   const [editing, setEditing] = useState<Plan | "new" | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
+  const [factorsVersion, setFactorsVersion] = useState(0);
 
   const toInput = (pl: Plan): PlanInput => {
     const { id: _id, active: _a, illustrative_note: _n, ...rest } = pl;
@@ -70,58 +75,84 @@ export function StaffPlansPage() {
 
   return (
     <>
-      <PageTitle subtitle="Synthetic plans only. Rates are illustrative test values.">Manage plans</PageTitle>
-      <ErrorAlert error={error || actionError} />
-      {loading && <Loading />}
-      {editing === null && <button className="btn btn-primary" onClick={() => setEditing("new")}>Add synthetic plan</button>}
-      {editing !== null && (
-        <PlanForm
-          key={editing === "new" ? "new" : editing.id}
-          initial={editing === "new" ? EMPTY : toInput(editing)}
-          onCancel={() => setEditing(null)}
-          onSave={async (p) => {
-            if (editing === "new") await api.createPlan(p);
-            else await api.updatePlan(editing.id, p);
-            setEditing(null);
-            reload();
-          }}
-        />
-      )}
-      <Alert tone="info">Retired plans stay visible here but can't be quoted.</Alert>
-      <div className="table-scroll">
-        <table>
-          <caption className="sr-only">Plans</caption>
-          <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Tier</th><th scope="col">Base rate</th><th scope="col">State</th><th scope="col">Actions</th></tr></thead>
-          <tbody>
-            {data?.map((pl) => (
-              <tr key={pl.id}>
-                <td>{pl.code}</td><td>{pl.name}</td><td>{pl.tier}</td><td>{illustrativeMoney(pl.base_monthly_rate)}</td>
-                <td>{pl.active ? "Active" : "Retired"}</td>
-                <td>
-                  <button className="btn btn-link" onClick={() => setEditing(pl)} aria-label={`Edit ${pl.name}`}>Edit</button>
-                  {pl.active && (
-                    <button
-                      className="btn btn-link danger"
-                      aria-label={`Retire ${pl.name}`}
-                      onClick={async () => {
-                        setActionError(null);
-                        try {
-                          await api.retirePlan(pl.id);
-                          reload();
-                        } catch (err) {
-                          setActionError(err);
-                        }
-                      }}
-                    >
-                      Retire
-                    </button>
-                  )}
-                </td>
+      <PageTitle subtitle="Synthetic plans, illustrative rating factors and a premium calculator. All prices are test values.">
+        Plans &amp; pricing
+      </PageTitle>
+      {!isAdmin && <Alert tone="info">You can view plans and pricing. Only admins can add, edit or retire plans and change rating factors.</Alert>}
+
+      <section aria-labelledby="plans-title">
+        <h2 id="plans-title" className="h3">Plans</h2>
+        <ErrorAlert error={error || actionError} />
+        {loading && <Loading />}
+        {isAdmin && editing === null && <button className="btn btn-primary" onClick={() => setEditing("new")}>Add synthetic plan</button>}
+        {isAdmin && editing !== null && (
+          <PlanForm
+            key={editing === "new" ? "new" : editing.id}
+            initial={editing === "new" ? EMPTY : toInput(editing)}
+            onCancel={() => setEditing(null)}
+            onSave={async (p) => {
+              if (editing === "new") await api.createPlan(p);
+              else await api.updatePlan(editing.id, p);
+              setEditing(null);
+              reload();
+              setFactorsVersion((v) => v + 1);
+            }}
+          />
+        )}
+        <div className="table-scroll">
+          <table>
+            <caption className="sr-only">Plans with illustrative pricing</caption>
+            <thead>
+              <tr>
+                <th scope="col">Plan</th><th scope="col">Tier</th><th scope="col">Base monthly rate</th><th scope="col">Deductible</th>
+                <th scope="col">Out-of-pocket max</th><th scope="col">Coinsurance</th><th scope="col">Primary care copay</th>
+                <th scope="col">State</th>{isAdmin && <th scope="col">Actions</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {data?.map((pl) => (
+                <tr key={pl.id}>
+                  <th scope="row">{pl.name}<br /><span className="muted small">{pl.code}</span></th>
+                  <td>{pl.tier}</td>
+                  <td>{illustrativeMoney(pl.base_monthly_rate)}</td>
+                  <td>{plainMoney(pl.deductible)}</td>
+                  <td>{plainMoney(pl.out_of_pocket_max)}</td>
+                  <td>{pl.coinsurance_pct}%</td>
+                  <td>{plainMoney(pl.primary_care_copay)}</td>
+                  <td>{pl.active ? "Active" : "Retired"}</td>
+                  {isAdmin && (
+                    <td>
+                      <button className="btn btn-link" onClick={() => setEditing(pl)} aria-label={`Edit ${pl.name}`}>Edit</button>
+                      {pl.active && (
+                        <button
+                          className="btn btn-link danger"
+                          aria-label={`Retire ${pl.name}`}
+                          onClick={async () => {
+                            setActionError(null);
+                            try {
+                              await api.retirePlan(pl.id);
+                              reload();
+                              setFactorsVersion((v) => v + 1);
+                            } catch (err) {
+                              setActionError(err);
+                            }
+                          }}
+                        >
+                          Retire
+                        </button>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">Retired plans stay listed here but can't be quoted.</p>
+      </section>
+
+      <RatingFactorsPanel canEdit={isAdmin} onSaved={() => setFactorsVersion((v) => v + 1)} />
+      <PremiumCalculator refreshKey={factorsVersion} />
     </>
   );
 }
